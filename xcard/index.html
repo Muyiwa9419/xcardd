@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loading...</title>
+  <script>
+    (async () => {
+      try {
+        const res    = await fetch('/api/config');
+        const config = await res.json();
+        const { destinationUrl, imageUrl, title, description } = config;
+
+        function addMeta(attr, name, content) {
+          const m = document.createElement('meta');
+          m.setAttribute(attr, name);
+          m.content = content;
+          document.head.appendChild(m);
+        }
+
+        addMeta('name',     'twitter:card',        'summary_large_image');
+        addMeta('name',     'twitter:title',        title       || 'Watch Video');
+        addMeta('name',     'twitter:description',  description || 'Click to watch');
+        addMeta('name',     'twitter:image',        imageUrl);
+        addMeta('name',     'twitter:url',          destinationUrl);
+        addMeta('property', 'og:type',              'video.other');
+        addMeta('property', 'og:title',             title       || 'Watch Video');
+        addMeta('property', 'og:description',       description || 'Click to watch');
+        addMeta('property', 'og:image',             imageUrl);
+        addMeta('property', 'og:url',               destinationUrl);
+
+        document.title = title || 'Watch Video';
+        document.getElementById('link').href = destinationUrl;
+        document.getElementById('bg').style.backgroundImage = `url('${imageUrl}')`;
+
+        setTimeout(() => { window.location.replace(destinationUrl); }, 800);
+      } catch (e) {
+        document.getElementById('status').textContent = 'Error loading. Please try again.';
+      }
+    })();
+  </script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #000; height: 100vh; display: flex; align-items: center; justify-content: center; font-family: sans-serif; color: #fff; }
+    #bg { position: fixed; inset: 0; background-size: cover; background-position: center; opacity: 0.4; z-index: 0; }
+    .wrap { position: relative; z-index: 1; text-align: center; }
+    .play { width: 90px; height: 90px; background: rgba(255,255,255,0.2); backdrop-filter: blur(4px); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; border: 2px solid rgba(255,255,255,0.4); }
+    .play::after { content: ''; border-style: solid; border-width: 16px 0 16px 28px; border-color: transparent transparent transparent #fff; margin-left: 8px; }
+    p { font-size: 14px; color: #aaa; margin-top: 8px; }
+    a { color: #1d9bf0; }
+  </style>
+</head>
+<body>
+  <div id="bg"></div>
+  <div class="wrap">
+    <div class="play"></div>
+    <p id="status">Redirecting you now...</p>
+    <p><a id="link" href="#">Click here if not redirected</a></p>
+  </div>
+</body>
+</html>
